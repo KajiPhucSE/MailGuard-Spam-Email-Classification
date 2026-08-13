@@ -1,0 +1,10 @@
+{
+  "input_path": "email_origin.csv",
+  "output_dir": "data",
+  "source": "trec07p",
+  "train_ratio": 0.7,
+  "validation_ratio": 0.15,
+  "near_duplicate_threshold": 0.95,
+  "min_near_duplicate_tokens": 20,
+  "progress_every": 5000
+}

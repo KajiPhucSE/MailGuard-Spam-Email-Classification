@@ -1,0 +1,241 @@
+{
+  "thresholds": {
+    "ham": 0.7351153080003645,
+    "spam": 0.7601615138059605,
+    "target_fpr": 0.005,
+    "target_recall_for_ham": 0.995
+  },
+  "results": [
+    {
+      "Dataset": "TREC validation",
+      "Rows": 8171,
+      "Accuracy": 0.9947374862,
+      "Balanced Accuracy": 0.9947535725,
+      "Precision": 0.9955230914,
+      "Recall": 0.9943516121,
+      "F1": 0.9949370069,
+      "PR-AUC": 0.9998412972,
+      "ROC-AUC": 0.9998280785,
+      "FPR": 0.0048444671,
+      "Brier": 0.0035180527,
+      "Auto HAM %": 47.9990209277,
+      "Quarantine %": 0.0611920206,
+      "Auto SPAM %": 51.9397870518,
+      "TN": 3903,
+      "FP": 19,
+      "FN": 24,
+      "TP": 4225
+    },
+    {
+      "Dataset": "TREC temporal test",
+      "Rows": 8185,
+      "Accuracy": 0.9951130116,
+      "Balanced Accuracy": 0.9951381176,
+      "Precision": 0.9973282443,
+      "Recall": 0.995049505,
+      "F1": 0.9961875715,
+      "PR-AUC": 0.9997832741,
+      "ROC-AUC": 0.9996604154,
+      "FPR": 0.0047732697,
+      "Brier": 0.0037798974,
+      "Auto HAM %": 35.9437996335,
+      "Quarantine %": 0.036652413,
+      "Auto SPAM %": 64.0195479536,
+      "TN": 2919,
+      "FP": 14,
+      "FN": 26,
+      "TP": 5226
+    },
+    {
+      "Dataset": "Enron external test",
+      "Rows": 30667,
+      "Accuracy": 0.5599830437,
+      "Balanced Accuracy": 0.5764433086,
+      "Precision": 0.5220168427,
+      "Recall": 0.9932781097,
+      "F1": 0.6843656437,
+      "PR-AUC": 0.9196566947,
+      "ROC-AUC": 0.9186915051,
+      "FPR": 0.8403914926,
+      "Brier": 0.416765097,
+      "Auto HAM %": 7.7966543842,
+      "Quarantine %": 0.8217301986,
+      "Auto SPAM %": 91.3816154172,
+      "TN": 2544,
+      "FP": 13395,
+      "FN": 99,
+      "TP": 14629
+    }
+  ],
+  "tuning": [
+    {
+      "C": 1.0,
+      "class_weight": "None",
+      "PR-AUC": 0.9998412972,
+      "ROC-AUC": 0.9998280785,
+      "F1@0": 0.9953084682,
+      "Recall@FPR": 0.9943516121,
+      "Achieved FPR": 0.0048444671,
+      "Decision threshold": 0.2402064649
+    },
+    {
+      "C": 1.0,
+      "class_weight": "balanced",
+      "PR-AUC": 0.9998392675,
+      "ROC-AUC": 0.9998233979,
+      "F1@0": 0.9951894873,
+      "Recall@FPR": 0.9943516121,
+      "Achieved FPR": 0.0048444671,
+      "Decision threshold": 0.2348591836
+    },
+    {
+      "C": 0.5,
+      "class_weight": "None",
+      "PR-AUC": 0.9998266122,
+      "ROC-AUC": 0.9998139167,
+      "F1@0": 0.9950727358,
+      "Recall@FPR": 0.9943516121,
+      "Achieved FPR": 0.0038245793,
+      "Decision threshold": 0.2462094958
+    },
+    {
+      "C": 0.5,
+      "class_weight": "balanced",
+      "PR-AUC": 0.999822868,
+      "ROC-AUC": 0.9998067758,
+      "F1@0": 0.9949536439,
+      "Recall@FPR": 0.9943516121,
+      "Achieved FPR": 0.0040795512,
+      "Decision threshold": 0.2236370881
+    },
+    {
+      "C": 4.0,
+      "class_weight": "None",
+      "PR-AUC": 0.9998510136,
+      "ROC-AUC": 0.9998347993,
+      "F1@0": 0.995660842,
+      "Recall@FPR": 0.9941162627,
+      "Achieved FPR": 0.0040795512,
+      "Decision threshold": 0.2683707099
+    },
+    {
+      "C": 4.0,
+      "class_weight": "balanced",
+      "PR-AUC": 0.9998493947,
+      "ROC-AUC": 0.9998314389,
+      "F1@0": 0.995659824,
+      "Recall@FPR": 0.9941162627,
+      "Achieved FPR": 0.0048444671,
+      "Decision threshold": 0.258677562
+    },
+    {
+      "C": 2.0,
+      "class_weight": "None",
+      "PR-AUC": 0.9998476982,
+      "ROC-AUC": 0.9998331791,
+      "F1@0": 0.9955430448,
+      "Recall@FPR": 0.9938809132,
+      "Achieved FPR": 0.0038245793,
+      "Decision threshold": 0.2679347782
+    },
+    {
+      "C": 2.0,
+      "class_weight": "balanced",
+      "PR-AUC": 0.9998446378,
+      "ROC-AUC": 0.9998279584,
+      "F1@0": 0.9954252199,
+      "Recall@FPR": 0.9938809132,
+      "Achieved FPR": 0.0040795512,
+      "Decision threshold": 0.2600652023
+    },
+    {
+      "C": 0.25,
+      "class_weight": "None",
+      "PR-AUC": 0.9997939242,
+      "ROC-AUC": 0.9997805525,
+      "F1@0": 0.9944868035,
+      "Recall@FPR": 0.9938809132,
+      "Achieved FPR": 0.0045894952,
+      "Decision threshold": 0.218351203
+    },
+    {
+      "C": 0.25,
+      "class_weight": "balanced",
+      "PR-AUC": 0.9997908194,
+      "ROC-AUC": 0.9997745517,
+      "F1@0": 0.994600939,
+      "Recall@FPR": 0.9936455637,
+      "Achieved FPR": 0.0040795512,
+      "Decision threshold": 0.2076074855
+    }
+  ],
+  "split_summary": {
+    "schema_version": 1,
+    "source": "trec07p",
+    "input_sha256": "f79a4e8ec1414f6e35867a98c6e4d4df0097e5b35f852eee46f7e32b2ddb9f7f",
+    "input_file": "email_origin.csv",
+    "dataset_digest": "f2b05100e5ed61a05101abe728ec15014b9b4dd115ef72c09788b816cea3946d",
+    "rows": 75419,
+    "labels": {
+      "ham": 25220,
+      "spam": 50199
+    },
+    "parse_errors": 0,
+    "empty_text": 73,
+    "exact_duplicate_unions": {
+      "message_id_hash": 821,
+      "visible_hash": 13604
+    },
+    "near_duplicate_unions": 5389,
+    "duplicate_groups": {
+      "groups": 55605,
+      "duplicate_rows": 19814,
+      "conflict_groups": 15,
+      "max_group_size": 2618
+    },
+    "split_guard": {
+      "eligible_before_thread_guard": 55519,
+      "crossing_threads": 113,
+      "excluded_cross_split_thread": 300
+    },
+    "split_counts": {
+      "excluded": {
+        "total": 20200,
+        "ham": 1836,
+        "spam": 18364
+      },
+      "test": {
+        "total": 8185,
+        "ham": 2933,
+        "spam": 5252
+      },
+      "train": {
+        "total": 38863,
+        "ham": 16529,
+        "spam": 22334
+      },
+      "validation": {
+        "total": 8171,
+        "ham": 3922,
+        "spam": 4249
+      }
+    },
+    "exclusion_reasons": {
+      "duplicate": 19752,
+      "duplicate_label_conflict": 77,
+      "text_empty": 71,
+      "cross_split_thread": 300
+    },
+    "config": {
+      "train_ratio": 0.7,
+      "validation_ratio": 0.15,
+      "test_ratio": 0.15000000000000005,
+      "near_duplicate_threshold": 0.95,
+      "min_near_duplicate_tokens": 20,
+      "signature_bins": 32,
+      "signature_shingle_words": 4,
+      "signature_max_tokens": 384
+    },
+    "elapsed_seconds": 221.42
+  }
+}

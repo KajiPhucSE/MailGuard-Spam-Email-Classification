@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Demo phân loại email HAM hoặc SPAM bằng Logistic Regression và Naive Bayes.">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>MailGuard — Phân loại email bằng Machine Learning</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#mainContent">Đi đến nội dung chính</a>
+
+    <div class="page-shell">
+        <header class="site-header" aria-label="Thanh điều hướng chính">
+            <a class="brand" href="/" aria-label="MailGuard - Trang chủ">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="img">
+                        <path d="M12 2.75 20 6v5.45c0 4.72-3.28 8.34-8 9.8-4.72-1.46-8-5.08-8-9.8V6l8-3.25Z"/>
+                        <path d="m8.25 11.9 2.35 2.35 5.15-5.15"/>
+                    </svg>
+                </span>
+                <span>
+                    <strong>MailGuard</strong>
+                    <small>Machine Learning Lab</small>
+                </span>
+            </a>
+
+            {% if active_model %}
+            <details class="model-menu">
+                <summary class="model-pill">
+                    <span class="health-dot is-ready" aria-hidden="true"></span>
+                    <span>Hai mô hình sẵn sàng</span>
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 7.5 4.5 4.5 4.5-4.5"/></svg>
+                </summary>
+                <div class="model-popover">
+                    <p class="eyebrow">Model đang dùng</p>
+                    <strong id="activeModel">{{ active_model }}</strong>
+                    <p class="model-ready">Logistic Regression là mô hình chính; Naive Bayes là mô hình đối chứng.</p>
+                    {% if model_info %}
+                    <p class="model-ready">
+                        TF-IDF {{ model_info.ngram_range[0] }}–{{ model_info.ngram_range[1] }} gram ·
+                        {{ "{:,}".format(model_info.feature_count).replace(",", ".") }} đặc trưng<br>
+                        LR: C={{ model_info.logistic_c }}, class_weight={{ model_info.logistic_class_weight }} ·
+                        NB: alpha={{ model_info.naive_bayes_alpha }}
+                    </p>
+                    {% endif %}
+                </div>
+            </details>
+            {% endif %}
+        </header>
+
+        <main id="mainContent">
+            {% if load_error %}
+            <section class="system-alert system-alert--error" id="loadError" role="alert">
+                <span class="alert-icon" aria-hidden="true">!</span>
+                <div>
+                    <strong>Chưa thể tải model</strong>
+                    <p>Ứng dụng tạm thời chưa thể phân tích email. Vui lòng kiểm tra cấu hình model rồi thử lại.</p>
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="hero" aria-labelledby="pageTitle">
+                <div class="hero-copy">
+                    <p class="eyebrow"><span></span> Phân loại email thông minh</p>
+                    <h1 id="pageTitle">Kiểm tra email trước khi bạn <em>tin tưởng.</em></h1>
+                    <p>Dán nội dung email để nhận dự đoán từ mô hình học máy đang hoạt động. Kết quả được trình bày rõ ràng, không tự động xóa hoặc chặn thư.</p>
+                </div>
+                <div class="hero-stats" aria-label="Điểm nổi bật của hệ thống">
+                    <div><strong>ML</strong><span>Phân tích nội dung</span></div>
+                    <div><strong>2</strong><span>Mô hình so sánh</span></div>
+                    <div><strong>0</strong><span>Email được lưu</span></div>
+                </div>
+            </section>
+
+            <section class="workspace" aria-label="Công cụ phân tích email">
+                <div class="composer-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="step-number">01</span>
+                            <div>
+                                <p class="eyebrow">Email đầu vào</p>
+                                <h2>Nội dung cần kiểm tra</h2>
+                            </div>
+                        </div>
+                        <span class="privacy-note">
+                            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 8V6.5a3.5 3.5 0 0 1 7 0V8M5 8h10v8H5V8Z"/></svg>
+                            Không lưu email
+                        </span>
+                    </div>
+
+                    <div class="sample-row" aria-label="Nội dung email mẫu">
+                        <span>Thử nhanh:</span>
+                        <button class="sample-chip sample-chip--ham" type="button" data-sample="ham">
+                            <span aria-hidden="true"></span>Email HAM
+                        </button>
+                        <button class="sample-chip sample-chip--spam" type="button" data-sample="spam">
+                            <span aria-hidden="true"></span>Email SPAM
+                        </button>
+                        <button class="sample-chip" type="button" data-sample="raw">
+                            <span aria-hidden="true">#</span>Email thô
+                        </button>
+                    </div>
+
+                    <form id="emailForm" novalidate>
+                        <div class="field-head">
+                            <label for="emailInput">Nội dung email</label>
+                            <span id="charCount">0 / 100.000 ký tự</span>
+                        </div>
+                        <div class="textarea-shell">
+                            <textarea
+                                id="emailInput"
+                                name="email"
+                                rows="14"
+                                maxlength="100000"
+                                spellcheck="false"
+                                aria-describedby="emailHint"
+                                placeholder="Dán email tại đây — có thể gồm Subject, header và nội dung thư..."
+                                required
+                            ></textarea>
+                            <button id="clearButton" class="clear-button" type="button" aria-label="Xóa toàn bộ nội dung" hidden>
+                                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8"/></svg>
+                            </button>
+                        </div>
+                        <div class="form-meta">
+                            <p id="emailHint">Hỗ trợ văn bản thường hoặc định dạng email RFC/MIME.</p>
+                            <p><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> để phân tích</p>
+                        </div>
+
+                        <div class="error-message" id="errorMsg" role="alert" hidden></div>
+
+                        <button class="primary-button" id="analyzeButton" type="submit" {% if load_error %}disabled{% endif %}>
+                            <span class="button-icon" aria-hidden="true">
+                                <svg viewBox="0 0 20 20"><path d="m7.5 5 5 5-5 5"/></svg>
+                            </span>
+                            <span id="buttonLabel">Phân tích email</span>
+                            <span class="button-spinner" id="buttonSpinner" aria-hidden="true"></span>
+                        </button>
+                    </form>
+                </div>
+
+                <aside class="analysis-card" id="analysisPanel" data-state="empty" aria-labelledby="analysisTitle">
+                    <div class="card-heading analysis-heading">
+                        <div>
+                            <span class="step-number">02</span>
+                            <div>
+                                <p class="eyebrow">Machine Learning</p>
+                                <h2 id="analysisTitle">Kết quả phân tích</h2>
+                            </div>
+                        </div>
+                        <span class="analysis-status" id="analysisStatus">Sẵn sàng</span>
+                    </div>
+
+                    <div class="analysis-body" aria-live="polite" aria-atomic="false">
+                        <div class="empty-state" id="emptyState">
+                            <div class="mail-illustration" aria-hidden="true">
+                                <span class="scan-line"></span>
+                                <svg viewBox="0 0 96 96">
+                                    <rect x="16" y="25" width="64" height="48" rx="9"/>
+                                    <path d="m20 31 28 22 28-22M20 68l19-18m37 18L57 50"/>
+                                </svg>
+                            </div>
+                            <h3>Chờ email để phân tích</h3>
+                            <p>Kết quả HAM hoặc SPAM sẽ xuất hiện tại đây.</p>
+                            <ul>
+                                <li><span></span>Biểu diễn nội dung bằng Word TF-IDF</li>
+                                <li><span></span>So sánh xác suất giữa các mô hình</li>
+                                <li><span></span>Không hiển thị HTML nguy hiểm</li>
+                            </ul>
+                        </div>
+
+                        <div class="loading-state" id="loadingState" hidden>
+                            <div class="loading-orbit" aria-hidden="true"><span></span></div>
+                            <h3>Đang phân tích email</h3>
+                            <p>Tiền xử lý nội dung và chạy mô hình...</p>
+                            <div class="skeleton-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+                        </div>
+
+                        <div class="results" id="results" hidden>
+                            <section class="legacy-results" id="legacyResults" hidden>
+                                <div class="legacy-intro">
+                                    <p class="eyebrow">Kết quả phân loại</p>
+                                    <h3>Logistic Regression và Naive Bayes</h3>
+                                    <p id="legacyAgreement">Kết luận chính theo Logistic Regression; Naive Bayes dùng để đối chiếu.</p>
+                                </div>
+                                <article class="model-result" id="lrResult">
+                                    <div class="model-result__head">
+                                        <div><span class="model-index">LR</span><h4>Logistic Regression</h4><span class="model-role model-role--primary">Mô hình chính</span></div>
+                                        <div id="lrBadge" class="compact-badge">—</div>
+                                    </div>
+                                    <div class="probability-track" id="lrTrack" role="progressbar" aria-label="Xác suất spam của Logistic Regression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="probability-bar" id="lrBar"></div>
+                                    </div>
+                                    <p class="model-probability" id="lrProb">Xác suất spam: —</p>
+                                </article>
+                                <article class="model-result" id="nbResult">
+                                    <div class="model-result__head">
+                                        <div><span class="model-index">NB</span><h4>Naive Bayes</h4><span class="model-role">Mô hình đối chứng</span></div>
+                                        <div id="nbBadge" class="compact-badge">—</div>
+                                    </div>
+                                    <div class="probability-track" id="nbTrack" role="progressbar" aria-label="Xác suất spam của Naive Bayes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="probability-bar" id="nbBar"></div>
+                                    </div>
+                                    <p class="model-probability" id="nbProb">Xác suất spam: —</p>
+                                </article>
+                                <p class="legacy-note">Hai xác suất không được cộng hoặc trung bình hóa. Nhãn chính do Logistic Regression quyết định; Naive Bayes cung cấp kết quả tham chiếu.</p>
+                            </section>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+
+            <section class="method-section" aria-labelledby="methodTitle">
+                <div class="section-heading">
+                    <p class="eyebrow">Quy trình</p>
+                    <h2 id="methodTitle">Từ email thô đến kết quả</h2>
+                    <p>Pipeline dùng chung giữa huấn luyện và suy luận giúp hạn chế sai lệch tiền xử lý.</p>
+                </div>
+                <ol class="method-grid">
+                    <li><span>01</span><strong>Phân tích email</strong><p>Đọc subject, body, HTML và cấu trúc MIME.</p></li>
+                    <li><span>02</span><strong>Tiền xử lý</strong><p>Chuẩn hóa văn bản nhưng vẫn giữ tín hiệu quan trọng.</p></li>
+                    <li><span>03</span><strong>Trích xuất TF-IDF</strong><p>Biểu diễn unigram và bigram trong không gian 100.000 đặc trưng.</p></li>
+                    <li><span>04</span><strong>Phân loại</strong><p>Logistic Regression trả kết luận chính; Naive Bayes cung cấp kết quả đối chứng.</p></li>
+                </ol>
+            </section>
+
+            <section class="research-note" aria-label="Lưu ý học thuật">
+                <div class="research-icon" aria-hidden="true">i</div>
+                <div>
+                    <strong>Demo phục vụ mục đích học tập</strong>
+                    <p>Kết quả chỉ là gợi ý từ mô hình học máy. Khả năng tổng quát có thể thay đổi giữa các nguồn email; không nên tự động xóa thư chỉ dựa trên dự đoán này.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p>MailGuard · Đề tài Spam Email Classification</p>
+            <p>Học máy &amp; Khai phá dữ liệu</p>
+        </footer>
+    </div>
+
+    <noscript>
+        <div class="noscript-message">Vui lòng bật JavaScript để sử dụng công cụ phân tích email.</div>
+    </noscript>
+</body>
+</html>

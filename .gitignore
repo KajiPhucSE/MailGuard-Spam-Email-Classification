@@ -1,0 +1,17 @@
+.venv/
+.venv312/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+
+# Local datasets and generated model artifacts
+email_origin.csv
+data/raw/
+data/processed/
+data/splits/
+artifacts/
+*.pkl
